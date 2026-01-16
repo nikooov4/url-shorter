@@ -31,3 +31,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  migrate:
+    image: migrate/migrate:4
+    container_name: url_shorter_migrate
+    volumes:
+      - ../migrations:/migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["migrate"]
+    command:
+      [
+        "-path", "/migrations",
+        "-database", "postgres://postgres:postgres@postgres:5432/shortener?sslmode=disable",
+        "up"
+      ]
+
+volumes:
+  pgdata:
