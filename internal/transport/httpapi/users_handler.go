@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 
@@ -37,7 +38,7 @@ func (h *UsersHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Если получилось декодировать что-то ещё — значит в body был второй JSON
-	if err := dec.Decode(&struct{}{}); err == nil {
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		writeAPIError(w, http.StatusBadRequest, "BAD_JSON", "invalid json")
 		return
 	}

@@ -11,7 +11,9 @@ import (
 	"time"
 
 	"url-shorter/internal/config"
+	pgrepo "url-shorter/internal/repository/postgres"
 	"url-shorter/internal/storage/postgres"
+	"url-shorter/internal/transport/httpapi"
 )
 
 func main() {
@@ -34,10 +36,15 @@ func main() {
 	defer func() { _ = db.Close() }()
 
 	mux := http.NewServeMux()
+
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
+
+	userRepo := pgrepo.NewUserRepo(db)
+	usersH := httpapi.NewUsersHandler(userRepo)
+	mux.HandleFunc("/api/v1/users", usersH.CreateUser)
 
 	srv := &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.HTTPPort),
@@ -62,4 +69,5 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(ctx)
+
 }
