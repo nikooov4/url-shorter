@@ -22,7 +22,6 @@ type Config struct {
 	DBPingTimeout     time.Duration
 }
 
-// fff
 func Load() (Config, error) {
 	var cfg Config
 	var err error

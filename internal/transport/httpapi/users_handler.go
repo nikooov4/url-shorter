@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 
@@ -54,8 +55,10 @@ func (h *UsersHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 			writeAPIError(w, http.StatusConflict, "USER_EXISTS", "user already exists")
 			return
 		}
+		log.Printf("create user: %v", err)
 		writeAPIError(w, http.StatusInternalServerError, "INTERNAL", "internal error")
 		return
+
 	}
 
 	writeJSON(w, http.StatusCreated, u)
