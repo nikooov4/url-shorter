@@ -48,8 +48,14 @@ RETURNING id, user_id, original_url, short_key, created_at
 	}
 
 	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return repository.URL{}, repository.ErrShortKeyExists
+	if errors.As(err, &pgErr) {
+		switch pgErr.Code {
+		case "23503": // foreign_key_violation
+			return repository.URL{}, repository.ErrNotFound
+		case "23505": // unique_violation
+			return repository.URL{}, repository.ErrShortKeyExists
+		}
+		return repository.URL{}, err
 	}
 
 	return repository.URL{}, err

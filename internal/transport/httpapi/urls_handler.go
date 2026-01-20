@@ -64,6 +64,10 @@ func (h *URLsHandler) Shorten(w http.ResponseWriter, r *http.Request) {
 
 	u, err := h.svc.Shorten(r.Context(), req.UserID, req.URL)
 	if err != nil {
+		if err == repository.ErrNotFound {
+			writeAPIError(w, http.StatusNotFound, "USER_NOT_FOUND", "user not found")
+			return
+		}
 		writeAPIError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "internal server error")
 		return
 	}
