@@ -11,7 +11,9 @@ import (
 	"time"
 
 	"url-shorter/internal/config"
+	"url-shorter/internal/pkg/shortkey"
 	pgrepo "url-shorter/internal/repository/postgres"
+	"url-shorter/internal/service"
 	"url-shorter/internal/storage/postgres"
 	"url-shorter/internal/transport/httpapi"
 )
@@ -44,7 +46,14 @@ func main() {
 
 	userRepo := pgrepo.NewUserRepo(db)
 	usersH := httpapi.NewUsersHandler(userRepo)
+	urlRepo := pgrepo.NewURLRepo(db)
+	keyGen := shortkey.New()
+	urlSvc := service.NewURLService(urlRepo, keyGen)
+	urlH := httpapi.NewURLHandler(urlSvc, cfg.BaseURL)
+
 	mux.HandleFunc("/api/v1/users", usersH.CreateUser)
+	mux.HandleFunc("/api/v1/shorten", urlH.Shorten)
+	mux.HandleFunc("/", urlH.Redirect)
 
 	srv := &http.Server{
 		Addr:              ":" + strconv.Itoa(cfg.HTTPPort),
@@ -52,7 +61,6 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	// graceful shutdown
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(done)

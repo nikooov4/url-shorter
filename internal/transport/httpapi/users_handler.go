@@ -37,8 +37,6 @@ func (h *UsersHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, http.StatusBadRequest, "BAD_JSON", "invalid json")
 		return
 	}
-
-	// Если получилось декодировать что-то ещё — значит в body был второй JSON
 	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		writeAPIError(w, http.StatusBadRequest, "BAD_JSON", "invalid json")
 		return
